@@ -169,3 +169,8 @@ def test_config_hash_changes_with_max_steps_and_is_stable():
     assert config_hash(8) == config_hash(8)
     assert config_hash(8) != config_hash(9)
     assert isinstance(ModelTurn, type) and isinstance(ToolCall("i", "n", {}), ToolCall)
+
+
+def test_system_prompt_states_the_exact_citation_standard():
+    for phrase in ("tool_error", "exactly", "from 0"):
+        assert phrase in SYSTEM_PROMPT

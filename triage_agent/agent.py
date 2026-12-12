@@ -25,7 +25,10 @@ Rules:
 - Answer unknown when the evidence is thin. A wrong confident answer is worse than unknown.
 - Finish by calling submit_triage once. Each evidence item must quote a value you actually saw: 'source' is
   '<tool>:<first argument>' of the call, 'field' is the dot path inside that tool's output (for example 'error' or
-  'runs.0.status'), 'value' is the exact value there. Put free text in 'note'. 'next_step' is one sentence."""
+  'runs.0.status'), 'value' is the exact value there. Quote values exactly: never paraphrase or shorten them.
+  List positions count from 0, in the order the tool returned them. When a tool finds nothing it returns
+  {{"tool_error": "..."}}; you may cite that with field 'tool_error' and its exact text. Put free text in 'note'.
+  'next_step' is one sentence."""
 
 
 def config_hash(max_steps: int) -> str:

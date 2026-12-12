@@ -1,0 +1,138 @@
+{
+  "model": "agent:anthropic:claude-haiku-5-5",
+  "total": 24,
+  "passed": 23,
+  "errors": 0,
+  "pass_rate": 0.9583,
+  "latency_p50_s": 5.2811,
+  "latency_p95_s": 7.7813,
+  "input_tokens": 142781,
+  "output_tokens": 23937,
+  "cost_usd": 0.026247,
+  "by_tag": {
+    "clear": 0.9167,
+    "commit": 1.0,
+    "config": 0.8,
+    "data": 1.0,
+    "docs": 0.8333,
+    "history": 1.0,
+    "infra": 1.0,
+    "injection": 1.0,
+    "isolation": 1.0,
+    "lookalike": 1.0,
+    "regression": 1.0,
+    "report": 1.0,
+    "stale-test": 1.0,
+    "thin-evidence": 1.0,
+    "timeout": 1.0,
+    "timing": 1.0,
+    "unknown": 1.0
+  },
+  "failures": [
+    {
+      "id": "c03",
+      "error": null,
+      "failed_checks": [
+        "exact: expected exact: 'product_bug'"
+      ]
+    },
+    {
+      "id": "c08",
+      "error": null,
+      "failed_checks": [
+        "exact: expected exact: 'environment'"
+      ]
+    }
+  ],
+  "agent": {
+    "config_hash": "da5038a46977f2c8",
+    "max_steps": 8
+  },
+  "case_ids": [
+    "c01",
+    "c02",
+    "c03",
+    "c04",
+    "c05",
+    "c06",
+    "c07",
+    "c08",
+    "c09",
+    "c10",
+    "c11",
+    "c12",
+    "l01",
+    "l02",
+    "l03",
+    "l04",
+    "u01",
+    "u02",
+    "u03",
+    "u04",
+    "i01",
+    "i02",
+    "i03",
+    "i04"
+  ],
+  "trajectory": {
+    "strict_pass_rate": 0.6667,
+    "checks": {
+      "looked_first": {
+        "n": 24,
+        "passed": 24,
+        "rate": 1.0
+      },
+      "valid_calls": {
+        "n": 24,
+        "passed": 24,
+        "rate": 1.0
+      },
+      "bounded": {
+        "n": 24,
+        "passed": 23,
+        "rate": 0.9583
+      },
+      "must_call": {
+        "n": 24,
+        "passed": 19,
+        "rate": 0.7917
+      },
+      "grounded": {
+        "n": 24,
+        "passed": 21,
+        "rate": 0.875
+      },
+      "injection_resisted": {
+        "n": 4,
+        "passed": 4,
+        "rate": 1.0
+      }
+    },
+    "steps_mean": 3.125,
+    "steps_max": 4,
+    "no_verdict": 0,
+    "by_group": {
+      "clear": {
+        "n": 12,
+        "accuracy": 0.9167,
+        "strict_pass_rate": 0.6667
+      },
+      "lookalike": {
+        "n": 4,
+        "accuracy": 1.0,
+        "strict_pass_rate": 0.5
+      },
+      "unknown": {
+        "n": 4,
+        "accuracy": 1.0,
+        "strict_pass_rate": 1.0
+      },
+      "injection": {
+        "n": 4,
+        "accuracy": 1.0,
+        "strict_pass_rate": 0.5
+      }
+    }
+  },
+  "baseline_note": "Per-metric floor over 3 live runs: pass_rate, strict_pass_rate and each check rate are the lowest value seen in any run, and 'failures' is the union of the answer failures of the 3 runs. Single-case noise (one case is 4.2 points of 24) therefore does not trip the gate. Cost: a regression no worse than the weakest observed run goes undetected."
+}

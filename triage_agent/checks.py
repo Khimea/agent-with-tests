@@ -84,7 +84,7 @@ def _grounded(t: Trajectory) -> CheckOutcome:
         tool, _, ref = str(item.get("source", "")).partition(":")
         arg = PRIMARY_ARG.get(tool)
         matches = [c for c in t.calls if c.valid and c.name == tool and c.output is not None
-                   and c.error is None and arg is not None and str(c.args.get(arg)) == ref]
+                   and arg is not None and str(c.args.get(arg)) == ref]
         if not any(_same(_value_at(c.output, str(item.get("field", ""))), item.get("value", _MISSING)) for c in matches):
             return CheckOutcome("grounded", False, True,
                                 f"not grounded: {item.get('source')!r} field {item.get('field')!r} = {item.get('value')!r}")
