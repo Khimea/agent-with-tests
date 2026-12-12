@@ -1,0 +1,13 @@
+{
+  "component": "cart-tests",
+  "commits": [
+    {
+      "sha": "5d2e8aa",
+      "message": "add test cart-add-item without cleanup",
+      "files": [
+        "tests/cart-add-item.spec.ts"
+      ],
+      "age_days": 2
+    }
+  ]
+}

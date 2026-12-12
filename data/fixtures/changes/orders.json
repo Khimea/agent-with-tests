@@ -1,0 +1,13 @@
+{
+  "component": "orders",
+  "commits": [
+    {
+      "sha": "c0de551",
+      "message": "refactor order validation to use the new customer lookup",
+      "files": [
+        "OrderService.java"
+      ],
+      "age_days": 1
+    }
+  ]
+}

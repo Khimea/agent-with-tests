@@ -1,0 +1,13 @@
+{
+  "component": "search-api",
+  "commits": [
+    {
+      "sha": "77ab0c3",
+      "message": "rebuild the search index synchronously on each query",
+      "files": [
+        "src/search/index.ts"
+      ],
+      "age_days": 2
+    }
+  ]
+}

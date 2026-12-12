@@ -1,0 +1,13 @@
+{
+  "component": "payments",
+  "commits": [
+    {
+      "sha": "14c2f9e",
+      "message": "rename #pay-btn to #pay-button in the checkout form and update the test ids",
+      "files": [
+        "src/payments/PayForm.tsx"
+      ],
+      "age_days": 2
+    }
+  ]
+}

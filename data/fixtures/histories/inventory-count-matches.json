@@ -1,0 +1,11 @@
+{
+  "test_id": "inventory-count-matches",
+  "runs": [
+    {
+      "run_id": "r1",
+      "status": "fail",
+      "duration_s": 3.1,
+      "environment": "staging"
+    }
+  ]
+}

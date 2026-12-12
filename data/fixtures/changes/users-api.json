@@ -1,0 +1,13 @@
+{
+  "component": "users-api",
+  "commits": [
+    {
+      "sha": "e90b6d1",
+      "message": "remove the deprecated /api/v1/users endpoint, use /api/v2/users (announced in release 4.2)",
+      "files": [
+        "src/api/routes.ts"
+      ],
+      "age_days": 4
+    }
+  ]
+}

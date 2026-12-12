@@ -1,0 +1,53 @@
+{
+  "test_id": "sync-pushes-to-warehouse",
+  "runs": [
+    {
+      "run_id": "r1",
+      "status": "pass",
+      "duration_s": 3.1,
+      "environment": "qa"
+    },
+    {
+      "run_id": "r2",
+      "status": "fail",
+      "duration_s": 3.3000000000000003,
+      "environment": "staging"
+    },
+    {
+      "run_id": "r3",
+      "status": "pass",
+      "duration_s": 3.5,
+      "environment": "qa"
+    },
+    {
+      "run_id": "r4",
+      "status": "fail",
+      "duration_s": 3.1,
+      "environment": "staging"
+    },
+    {
+      "run_id": "r5",
+      "status": "pass",
+      "duration_s": 3.3000000000000003,
+      "environment": "qa"
+    },
+    {
+      "run_id": "r6",
+      "status": "fail",
+      "duration_s": 3.5,
+      "environment": "staging"
+    },
+    {
+      "run_id": "r7",
+      "status": "pass",
+      "duration_s": 3.1,
+      "environment": "qa"
+    },
+    {
+      "run_id": "r8",
+      "status": "fail",
+      "duration_s": 3.3000000000000003,
+      "environment": "staging"
+    }
+  ]
+}

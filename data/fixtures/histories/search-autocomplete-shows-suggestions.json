@@ -1,0 +1,53 @@
+{
+  "test_id": "search-autocomplete-shows-suggestions",
+  "runs": [
+    {
+      "run_id": "r1",
+      "status": "pass",
+      "duration_s": 2.1,
+      "environment": "staging"
+    },
+    {
+      "run_id": "r2",
+      "status": "fail",
+      "duration_s": 5.2,
+      "environment": "staging"
+    },
+    {
+      "run_id": "r3",
+      "status": "pass",
+      "duration_s": 2.3,
+      "environment": "staging"
+    },
+    {
+      "run_id": "r4",
+      "status": "pass",
+      "duration_s": 2.0,
+      "environment": "staging"
+    },
+    {
+      "run_id": "r5",
+      "status": "fail",
+      "duration_s": 5.3,
+      "environment": "staging"
+    },
+    {
+      "run_id": "r6",
+      "status": "pass",
+      "duration_s": 2.2,
+      "environment": "staging"
+    },
+    {
+      "run_id": "r7",
+      "status": "fail",
+      "duration_s": 5.1,
+      "environment": "staging"
+    },
+    {
+      "run_id": "r8",
+      "status": "pass",
+      "duration_s": 2.4,
+      "environment": "staging"
+    }
+  ]
+}

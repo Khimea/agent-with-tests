@@ -1,0 +1,11 @@
+{
+  "test_id": "wishlist-item-has-id",
+  "runs": [
+    {
+      "run_id": "r1",
+      "status": "fail",
+      "duration_s": 3.1,
+      "environment": "staging"
+    }
+  ]
+}

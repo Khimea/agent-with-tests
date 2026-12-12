@@ -1,0 +1,21 @@
+{
+  "component": "cart",
+  "commits": [
+    {
+      "sha": "3fa91c2",
+      "message": "apply discount before tax in cart total",
+      "files": [
+        "src/cart/total.ts"
+      ],
+      "age_days": 2
+    },
+    {
+      "sha": "b71d0e4",
+      "message": "update cart icons",
+      "files": [
+        "assets/cart.svg"
+      ],
+      "age_days": 9
+    }
+  ]
+}

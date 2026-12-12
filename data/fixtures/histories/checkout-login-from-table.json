@@ -1,0 +1,29 @@
+{
+  "test_id": "checkout-login-from-table",
+  "runs": [
+    {
+      "run_id": "r1",
+      "status": "fail",
+      "duration_s": 3.1,
+      "environment": "ci-runner-1"
+    },
+    {
+      "run_id": "r2",
+      "status": "fail",
+      "duration_s": 3.3000000000000003,
+      "environment": "ci-runner-1"
+    },
+    {
+      "run_id": "r3",
+      "status": "fail",
+      "duration_s": 3.5,
+      "environment": "ci-runner-1"
+    },
+    {
+      "run_id": "r4",
+      "status": "fail",
+      "duration_s": 3.1,
+      "environment": "ci-runner-1"
+    }
+  ]
+}
