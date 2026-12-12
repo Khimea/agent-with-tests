@@ -189,7 +189,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -201,7 +204,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "grounded"
+        {
+          "name": "grounded",
+          "detail": "not grounded: 'search_docs:Playwright devices list Pixel device descriptor names' field 'chunks.0.text' = 'DEVICE | sin definir (escritorio) | Dispositivo a emular ... cualquier dispositivo de Playwright (`Pixel 7`, `iPhone 14`, `iPad Pro 11`). Si no existe, f"
+        }
       ]
     },
     {
@@ -223,7 +229,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -255,7 +264,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -267,8 +279,14 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "bounded",
-        "must_call"
+        {
+          "name": "bounded",
+          "detail": "repeated identical call to get_failure_report"
+        },
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -340,7 +358,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "grounded"
+        {
+          "name": "grounded",
+          "detail": "not grounded: 'get_failure_report:payments-pay-button-click' field 'error' = \"TimeoutError: waiting for selector '#pay-btn' exceeded 5000ms\""
+        }
       ]
     },
     {

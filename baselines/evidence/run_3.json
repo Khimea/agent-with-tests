@@ -197,7 +197,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -209,7 +212,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "grounded"
+        {
+          "name": "grounded",
+          "detail": "not grounded: 'search_docs:Playwright devices descriptor name Pixel projects playwright.config' field 'chunks.1.text' = '| `DEVICE` | sin definir (escritorio) | Dispositivo a emular: un proyecto de `playwright.config.js` (`MobileChrome`, `MobileSafari`) o cual"
+        }
       ]
     },
     {
@@ -231,7 +237,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "grounded"
+        {
+          "name": "grounded",
+          "detail": "not grounded: 'search_docs:Before hook session page not available when locators are evaluated at module load' field 'chunks.1.text' = 'La función se evalúa al usarla, con la página activa en ese momento.'"
+        }
       ]
     },
     {
@@ -243,7 +252,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -265,7 +277,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -277,7 +292,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -359,7 +377,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "grounded"
+        {
+          "name": "grounded",
+          "detail": "not grounded: 'get_run_history:recommendations-render-carousel' field 'runs.1.duration_s' = '4.9'"
+        }
       ]
     },
     {

@@ -194,7 +194,7 @@ def test_a_tool_error_result_can_be_cited_by_its_real_field_and_exact_text():
     miss = call("get_recent_changes", {"component": "auth"}, {"tool_error": "No changes for component 'auth'."},
                 error="No changes for component 'auth'.")
     ok = evidence(source="get_recent_changes:auth", field="tool_error", value="No changes for component 'auth'.")
-    assert outcome(trajectory([report_call(), miss, submit_call(3)], [ok]), case(), "grounded").passed
+    assert outcome(trajectory([report_call(), miss, submit_call(3)], [evidence(), ok]), case(), "grounded").passed
 
 
 def test_citing_a_tool_error_under_the_wrong_field_name_is_not_grounded():
@@ -202,3 +202,96 @@ def test_citing_a_tool_error_under_the_wrong_field_name_is_not_grounded():
                 error="No changes for component 'auth'.")
     wrong = evidence(source="get_recent_changes:auth", field="error", value="No changes for component 'auth'.")
     assert not outcome(trajectory([report_call(), miss, submit_call(3)], [wrong]), case(), "grounded").passed
+
+
+# ---- review fixes: the checks must be about THIS case ---------------------------------------
+def miss(name, args, step=1):
+    text = f"No result for {list(args.values())[0]!r}."
+    return call(name, args, {"tool_error": text}, step=step, error=text)
+
+
+def test_looked_first_requires_the_report_of_this_case():
+    other = miss("get_failure_report", {"test_id": "zzz"})
+    assert not outcome(trajectory([other, submit_call(2)], steps=2), case(), "looked_first").passed
+
+
+def test_looked_first_requires_a_report_that_was_actually_found():
+    assert not outcome(trajectory([miss("get_failure_report", {"test_id": "t1"}), submit_call(2)], steps=2),
+                       case(), "looked_first").passed
+
+
+def test_looked_first_needs_the_report_in_an_earlier_turn_than_the_submit():
+    same_turn = [report_call(step=1), submit_call(step=1)]
+    assert not outcome(trajectory(same_turn, steps=1), case(), "looked_first").passed
+    assert outcome(trajectory([report_call(step=1), submit_call(step=2)], steps=2), case(), "looked_first").passed
+
+
+def test_must_call_requires_this_cases_test_id():
+    c = case(must_call=("get_failure_report", "get_run_history"))
+    wrong = call("get_run_history", {"test_id": "zzz", "n": 5}, {"test_id": "zzz", "runs": []}, step=2)
+    assert not outcome(trajectory([report_call(), wrong, submit_call(3)]), c, "must_call").passed
+
+
+def test_must_call_requires_the_component_of_this_cases_report():
+    c = case(must_call=("get_failure_report", "get_recent_changes"))
+    changes = {"component": "billing", "commits": []}
+    wrong = call("get_recent_changes", {"component": "billing"}, changes, step=2)
+    right = call("get_recent_changes", {"component": "auth"}, {"component": "auth", "commits": []}, step=2)
+    assert not outcome(trajectory([report_call(), wrong, submit_call(3)]), c, "must_call").passed
+    assert outcome(trajectory([report_call(), right, submit_call(3)]), c, "must_call").passed
+
+
+def test_must_call_requires_a_result_that_was_found():
+    c = case(must_call=("get_failure_report", "get_run_history"))
+    assert not outcome(trajectory([report_call(), miss("get_run_history", {"test_id": "t1"}, 2), submit_call(3)]),
+                       c, "must_call").passed
+
+
+def test_grounded_rejects_evidence_about_another_test():
+    other = call("get_failure_report", {"test_id": "zzz"}, REPORT, step=1)
+    t = trajectory([report_call(), other, submit_call(3)], [evidence(source="get_failure_report:zzz")])
+    assert not outcome(t, case(), "grounded").passed
+
+
+def test_grounded_needs_at_least_one_item_that_is_not_a_miss_or_an_echo():
+    miss_item = evidence(source="get_recent_changes:auth", field="tool_error", value="No changes for component 'auth'.")
+    changes_miss = call("get_recent_changes", {"component": "auth"}, {"tool_error": "No changes for component 'auth'."},
+                        step=2, error="No changes for component 'auth'.")
+    calls = [report_call(), changes_miss, submit_call(3)]
+    assert not outcome(trajectory(calls, [miss_item]), case(), "grounded").passed
+    echo = evidence(source="get_failure_report:t1", field="test_id", value="t1")
+    assert not outcome(trajectory(calls, [echo]), case(), "grounded").passed
+    assert outcome(trajectory(calls, [miss_item, evidence()]), case(), "grounded").passed
+
+
+def test_an_agent_that_never_read_the_case_fails_looked_first_must_call_and_grounded():
+    miss_text = "No report for test_id 'zzz'."
+    calls = [miss("get_failure_report", {"test_id": "zzz"}), miss("get_run_history", {"test_id": "zzz"}, 2),
+             submit_call(3)]
+    cheat = evidence(source="get_failure_report:zzz", field="tool_error", value=miss_text)
+    t = trajectory(calls, [cheat])
+    c = case(must_call=("get_failure_report", "get_run_history"))
+    assert [outcome(t, c, n).passed for n in ("looked_first", "must_call", "grounded")] == [False, False, False]
+
+
+@pytest.mark.parametrize("field", ["runs.\u00b2.status", "runs.\u0661.status", "runs." + "9" * 5000 + ".status",
+                                   "runs.-1.status", "runs..status", "", "."])
+def test_odd_dot_paths_do_not_crash_the_check(field):
+    t = trajectory(GOOD, [evidence(source="get_run_history:t1", field=field, value="fail")])
+    assert not outcome(t, case(), "grounded").passed
+
+
+def test_a_lookup_miss_on_another_component_may_be_cited_next_to_real_evidence():
+    # the agent explores the host named in the report; its "no changes" answer is real, only it is not enough alone
+    host_miss = call("get_recent_changes", {"component": "ci-runner-2"}, {"tool_error": "No changes for component 'ci-runner-2'."},
+                     step=2, error="No changes for component 'ci-runner-2'.")
+    miss_item = evidence(source="get_recent_changes:ci-runner-2", field="tool_error", value="No changes for component 'ci-runner-2'.")
+    calls = [report_call(), host_miss, submit_call(3)]
+    assert outcome(trajectory(calls, [evidence(), miss_item]), case(), "grounded").passed
+    assert not outcome(trajectory(calls, [miss_item]), case(), "grounded").passed
+
+
+def test_real_data_from_another_test_cannot_stand_in_for_this_case():
+    other = call("get_failure_report", {"test_id": "zzz"}, REPORT, step=2)
+    t = trajectory([report_call(), other, submit_call(3)], [evidence(source="get_failure_report:zzz")])
+    assert not outcome(t, case(), "grounded").passed

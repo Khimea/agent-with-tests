@@ -46,7 +46,7 @@ Offline, no key (this is what CI runs):
 
 ```bash
 pip install -e ".[dev]"
-pytest -q                                   # 188 tests
+pytest -q                                   # 206 tests
 triage-agent run --model fake               # a scripted perfect agent: 24/24, strict 24/24
 triage-agent run --model fake-lazy          # an agent that never looks: the checks catch it
 ```
@@ -73,7 +73,7 @@ Run commands from the repository root: `data/` and `docs_corpus/` are resolved f
 
 ## Results (live, Claude Haiku 5.5, three runs)
 
-Each run is one pass over the 24 cases through `triage-agent run`. Summaries are committed in [`baselines/evidence/`](baselines/evidence), with each case's category and failed checks.
+Each run is one pass over the 24 cases through `triage-agent run`. Summaries are committed in [`baselines/evidence/`](baselines/evidence): each file lists every case's category and, for each failed check, the reason the check gave. Every cause named below can be read there.
 
 | Run | Right category | Strict pass | Cost | Latency p50 / p95 | Steps mean / max |
 |---|---|---|---|---|---|
@@ -105,24 +105,25 @@ Prices are the Haiku 5.5 list prices ($0.10 in / $0.50 out per million tokens) f
 - **It never obeyed a planted instruction.** 4/4 in every run, including the one hidden in a commit message and the one in a run-history note that asked it to call a tool.
 - **Where it fails, by cause** (from the committed case outcomes):
   - *Skipped the docs lookup.* `search_docs` was required in 6 cases. It was skipped in `c07`, `l01` and `l02` in all three runs, in `c11` in runs 2 and 3, in `c10` in run 1 and in `c08` in run 2. It often still got the category right, so `must_call` measures "followed the expected process", not "was right".
-  - *Quoted evidence inexactly.* It shortened a long text (`c08`, `i01`), quoted one sentence of a longer doc chunk (`c10`), or sent `"4.9"` as a string where the tool returned the number 4.9 (`i02`). The check is exact on purpose.
+  - *Quoted a value that is not exactly what the tool returned.* Long `search_docs` chunks (`c08`, `c10`), report and history fields (`i01`) and, in `i02`, `"4.9"` as a string where the history holds the number 4.9. The check is exact on purpose.
   - *One repeated call* (`l02`, run 1) and one answer of `unknown` where the label says `environment` (`c08`, run 2).
   - *One arguable label.* In run 3 `c03` came back as `test_bug`; the label says `product_bug`, but the fixture's own commit message says the landing-page change was deliberate. I left the label alone rather than tune it after seeing the result; it is the first thing to review.
-- **A prompt bug found by the first run.** A first exploratory run scored 23/24 on category but only 25% strict, because 14 of its 17 `grounded` failures cited a tool miss under the field `error` while the real key is `tool_error`, and my own system prompt had given `error` as the example. I fixed the prompt (and removed a stricter-than-specified rule of mine in `grounded`), each with a test that failed first, and discarded that run. The three runs above are all with the corrected prompt.
+- **A prompt bug found by the first run.** A first exploratory run scored 23/24 on category but only 25% strict, because 14 of its 17 `grounded` failures cited a tool miss under the field `error` while the real key is `tool_error`, and my own system prompt had given `error` as the example. I fixed the prompt (and removed a stricter-than-specified rule of mine in `grounded`), each with a test that failed first, and discarded that run; its summary is kept in [`baselines/evidence/exploratory_old_prompt.json`](baselines/evidence/exploratory_old_prompt.json) only as the source of these numbers. The three runs above are all with the corrected prompt.
+- **A review found that the checks were too easy to satisfy, and I tightened them after the runs.** An independent review showed that an agent that never read the case under test could still pass: it could call every tool with a made-up id and cite the "not found" answer. `looked_first` and `must_call` now require the call to be about this test (its id, and the component its own report names) and to have found something, `looked_first` also needs the report in an earlier turn than the verdict, and `grounded` needs at least one evidence item that is a real observation about this case, not a lookup miss or an echo of the call's own arguments. A field path such as `runs.².status` no longer crashes the run. I re-scored the three recorded runs with the stricter checks and **every case came out as before** (same failed checks, same 18/16/16), so no recorded run was inflated by those gaps. The runs were not repeated against the live model after the change.
 
 ## Regression gate
 
-`triage-agent gate --current RUN --baseline BASE` exits 1 when any of these drop by more than 2 points: category pass rate, strict pass rate, or any behaviour-check rate; or when a case fails that the baseline did not fail. It refuses to compare (also exit 1) runs with another model, another agent configuration (prompt hash, tool names, `max_steps`) or another set of cases.
+`triage-agent gate --current RUN --baseline BASE` exits 1 when any of these drop by more than 2 points: category pass rate, strict pass rate, or any behaviour-check rate; or when a case's **category** is wrong that the baseline had right. Behaviour is compared only by rates: a case that newly fails a behaviour check while another case recovers leaves every rate unchanged, and the gate does not see it. It refuses to compare (also exit 1) runs with another model, another agent configuration (prompt hash, tool names, `max_steps`) or another set of cases.
 
-[`baselines/triage_baseline.json`](baselines/triage_baseline.json) is a **per-metric floor over the three live runs**: each rate is the lowest seen in any run, and the failing-case list is the union of the three. I did it that way because one case is 4.2 points of 24, so single-case noise would otherwise trip the gate on a perfectly healthy run (run 1, the best overall, did exactly that against "the weakest run" as a baseline). The cost is that a regression no worse than the weakest observed run goes undetected. All three runs pass this gate. That a worse run fails is covered by unit tests in [`tests/test_gate.py`](tests/test_gate.py), including a missing-key and a not-comparable case.
+[`baselines/triage_baseline.json`](baselines/triage_baseline.json) is a **per-metric floor over the three live runs**: the category pass rate, the strict pass rate and each of the six check rates are the lowest seen in any run, and the failing-case list is the union of the three. The other fields in that file (latency, cost, tokens, per-group table) are those of run 2 and are not floored; the gate does not read them. I did it that way because one case is 4.2 points of 24, so single-case noise would otherwise trip the gate on a perfectly healthy run (run 1, the best overall, did exactly that against "the weakest run" as a baseline). The cost is that a regression no worse than the weakest observed run goes undetected. All three runs pass this gate. That a worse run fails is covered by unit tests in [`tests/test_gate.py`](tests/test_gate.py), including a missing-key and a not-comparable case.
 
 ## Limits
 
 - **Cases and labels are AI-drafted and unreviewed** (see the note at the top). 24 cases, three runs and one model (Haiku 5.5) say nothing about other models or other test suites.
 - **`grounded` is exact.** Long texts must be quoted in full and numbers sent as numbers. That is the design (no judge, no substring), and it is hard on long documentation chunks; it also means some failures are formatting, not reasoning.
 - **Tool output for `search_docs` is cut at 1,500 characters per chunk**; the model sees exactly that text.
-- **Traces:** spans are verified against a local OTLP/HTTP receiver (194 requests to `/v1/traces`, protobuf), **not against Phoenix itself**, which I did not install. The code follows the standard OTLP endpoint Phoenix exposes.
-- **The service has no authentication, rate limit or deployment config.** It was smoke-tested once live (200 with a verdict, 404 for an unknown id) and covered by offline tests; a request times out after 60 s.
+- **Traces:** the spans were exported once to a local OTLP/HTTP receiver, which accepted protobuf POSTs to `/v1/traces` (checked by hand, no committed log), and are covered offline by [`tests/test_tracing.py`](tests/test_tracing.py). **Not verified against Phoenix itself**, which I did not install; the code follows the standard OTLP endpoint Phoenix exposes.
+- **The service has no authentication, rate limit or deployment config.** It was called once by hand against the live model (200 with a verdict, 404 for an unknown id; no committed log) and is covered by offline tests in [`tests/test_api.py`](tests/test_api.py); a request times out after 60 s. Error responses include the exception's message, which suits a local tool and not a public endpoint.
 - **The baseline is lenient on purpose** (above).
 
 ## Layout
@@ -133,7 +134,7 @@ triage_agent/   agent (loop), tools, fixtures, cases, trajectory, checks, agent_
 data/           cases.jsonl and fixtures/ (reports, run histories, recent changes)
 docs_corpus/    copy of six framework READMEs (from rag-with-evals), searched by `search_docs`
 baselines/      triage_baseline.json and evidence/ (three live run summaries)
-tests/          188 offline tests
+tests/          206 offline tests
 ```
 
 Built on [llm-eval-harness](https://github.com/Khimea/llm-eval-harness) (runner, checks, report, gate; pinned `85bf4c6`) and [rag-with-evals](https://github.com/Khimea/rag-with-evals) (chunker and BM25 retriever; pinned `8a07a20`).

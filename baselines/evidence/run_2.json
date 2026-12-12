@@ -197,7 +197,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -209,7 +212,10 @@
       "answer_passed": false,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -231,7 +237,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "grounded"
+        {
+          "name": "grounded",
+          "detail": "not grounded: 'search_docs:Before hook session page opened module import order locators getPage' field 'chunks.2.text' = 'La función se evalúa al usarla, con la página activa en ese momento.'"
+        }
       ]
     },
     {
@@ -243,7 +252,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -265,7 +277,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -277,7 +292,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "must_call"
+        {
+          "name": "must_call",
+          "detail": "missing ['search_docs']"
+        }
       ]
     },
     {
@@ -349,7 +367,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "grounded"
+        {
+          "name": "grounded",
+          "detail": "not grounded: 'get_run_history:payments-pay-button-click' field 'environment' = 'staging'"
+        }
       ]
     },
     {
@@ -361,7 +382,10 @@
       "answer_passed": true,
       "strict_pass": false,
       "failed_checks": [
-        "grounded"
+        {
+          "name": "grounded",
+          "detail": "not grounded: 'get_run_history:recommendations-render-carousel' field 'runs.1.duration_s' = '4.9'"
+        }
       ]
     },
     {
