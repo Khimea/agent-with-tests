@@ -1,0 +1,8 @@
+{
+  "test_id": "settings-save-persists",
+  "name": "settings save persists",
+  "component": "settings",
+  "error": "Error: test failed",
+  "stack": "at settings.spec.ts:40",
+  "environment": "staging"
+}

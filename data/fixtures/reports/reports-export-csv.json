@@ -1,0 +1,8 @@
+{
+  "test_id": "reports-export-csv",
+  "name": "export a report as CSV",
+  "component": "reports",
+  "error": "Error: connect ECONNREFUSED 10.0.3.12:5432",
+  "stack": "at Pool.connect (db.ts:33)",
+  "environment": "staging"
+}

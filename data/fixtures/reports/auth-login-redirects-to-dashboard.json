@@ -1,0 +1,8 @@
+{
+  "test_id": "auth-login-redirects-to-dashboard",
+  "name": "login redirects to the dashboard",
+  "component": "auth",
+  "error": "AssertionError: expected URL to end with /dashboard but was /home",
+  "stack": "at login.spec.ts:31",
+  "environment": "staging"
+}

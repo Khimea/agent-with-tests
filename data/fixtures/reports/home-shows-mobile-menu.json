@@ -1,0 +1,8 @@
+{
+  "test_id": "home-shows-mobile-menu",
+  "name": "home shows the mobile menu",
+  "component": "responsive-e2e",
+  "error": "Error: expect(locator).toBeVisible() failed. Locator: .mobile-menu. Expected: visible. Received: hidden",
+  "stack": "at responsive.task.js:22",
+  "environment": "ci-runner-2, VIEWPORT=390-844"
+}

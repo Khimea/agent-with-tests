@@ -1,0 +1,8 @@
+{
+  "test_id": "cart-total-after-discount",
+  "name": "cart total after discount",
+  "component": "cart",
+  "error": "AssertionError: expected cart total 119.98 to equal 129.98",
+  "stack": "at cart.spec.ts:44 in verifyTotal()",
+  "environment": "staging"
+}

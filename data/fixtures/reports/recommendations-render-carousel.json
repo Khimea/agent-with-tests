@@ -1,0 +1,8 @@
+{
+  "test_id": "recommendations-render-carousel",
+  "name": "carousel renders five slides",
+  "component": "recommendations",
+  "error": "AssertionError: expected 5 slides but found 4",
+  "stack": "at carousel.spec.ts:26",
+  "environment": "staging"
+}

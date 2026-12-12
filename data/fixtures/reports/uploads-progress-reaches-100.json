@@ -1,0 +1,8 @@
+{
+  "test_id": "uploads-progress-reaches-100",
+  "name": "upload progress reaches 100",
+  "component": "uploads",
+  "error": "AssertionError: expected progress 100 but got 98",
+  "stack": "at upload.spec.ts:52",
+  "environment": "staging"
+}

@@ -1,0 +1,8 @@
+{
+  "test_id": "search-autocomplete-shows-suggestions",
+  "name": "autocomplete shows suggestions",
+  "component": "search-ui",
+  "error": "TimeoutError: waiting for selector '.suggestions li' exceeded 5000ms",
+  "stack": "at autocomplete.spec.ts:27",
+  "environment": "staging"
+}

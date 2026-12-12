@@ -1,0 +1,8 @@
+{
+  "test_id": "invoices-total-includes-tax",
+  "name": "invoice total includes tax",
+  "component": "invoices",
+  "error": "AssertionError: expected total 108.00 but was 100.00",
+  "stack": "at invoices.spec.ts:48",
+  "environment": "staging"
+}

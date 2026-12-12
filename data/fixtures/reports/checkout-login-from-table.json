@@ -1,0 +1,8 @@
+{
+  "test_id": "checkout-login-from-table",
+  "name": "login from a data table",
+  "component": "checkout-e2e",
+  "error": "Error: Column 'username' not found in data table. Headers: Username, password",
+  "stack": "at TestDataTable.get (support/table.js:17)",
+  "environment": "ci-runner-1"
+}

@@ -1,0 +1,8 @@
+{
+  "test_id": "cart-empty-state-shown",
+  "name": "empty cart shows the empty state",
+  "component": "cart-tests",
+  "error": "AssertionError: expected 0 items in the cart but found 1 (left behind by the test 'cart-add-item')",
+  "stack": "at cart.spec.ts:70",
+  "environment": "staging"
+}

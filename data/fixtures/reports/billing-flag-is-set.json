@@ -1,0 +1,8 @@
+{
+  "test_id": "billing-flag-is-set",
+  "name": "billing flag is set",
+  "component": "billing",
+  "error": "AssertionError: expected false to be true",
+  "stack": "at billing.spec.ts:61",
+  "environment": "staging"
+}

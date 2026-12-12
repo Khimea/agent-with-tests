@@ -1,0 +1,8 @@
+{
+  "test_id": "cart-add-item-action",
+  "name": "add an item from the actions layer",
+  "component": "cart-e2e",
+  "error": "Error: No hay page activo: la sesion se abre en el hook Before...",
+  "stack": "at getPage (support/session.js:21)\n at cart.locators.js:3\n at Object.<anonymous> (cart.locators.js:1)",
+  "environment": "ci-runner-1"
+}

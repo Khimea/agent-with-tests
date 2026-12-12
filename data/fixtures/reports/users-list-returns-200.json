@@ -1,0 +1,8 @@
+{
+  "test_id": "users-list-returns-200",
+  "name": "users list returns 200",
+  "component": "users-api",
+  "error": "AssertionError: expected status 200 but received 404 for GET /api/v1/users",
+  "stack": "at users.api.spec.ts:14",
+  "environment": "staging"
+}

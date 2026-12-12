@@ -1,0 +1,8 @@
+{
+  "test_id": "mobile-menu-opens-on-pixel",
+  "name": "mobile menu opens on a Pixel",
+  "component": "mobile-e2e",
+  "error": "Error: device 'Pixel 99' not found. Use a playwright.config.js project or a Playwright device",
+  "stack": "at resolveDevice (support/browser.Config.js:58)",
+  "environment": "ci-runner-3"
+}

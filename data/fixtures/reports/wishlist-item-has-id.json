@@ -1,0 +1,8 @@
+{
+  "test_id": "wishlist-item-has-id",
+  "name": "wishlist item has an id",
+  "component": "wishlist",
+  "error": "TypeError: Cannot read properties of undefined (reading 'id')",
+  "stack": "at wishlist.spec.ts:18",
+  "environment": "staging"
+}

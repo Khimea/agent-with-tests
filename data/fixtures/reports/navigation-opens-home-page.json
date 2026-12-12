@@ -1,0 +1,8 @@
+{
+  "test_id": "navigation-opens-home-page",
+  "name": "navigation opens the home page",
+  "component": "web-e2e",
+  "error": "page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL",
+  "stack": "at navigate (support/browser.Config.js:41)",
+  "environment": "ci-runner-3"
+}

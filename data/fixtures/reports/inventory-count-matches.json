@@ -1,0 +1,8 @@
+{
+  "test_id": "inventory-count-matches",
+  "name": "inventory count matches",
+  "component": "inventory",
+  "error": "AssertionError: expected 3 to equal 4",
+  "stack": "at inventory.spec.ts:9",
+  "environment": "staging"
+}

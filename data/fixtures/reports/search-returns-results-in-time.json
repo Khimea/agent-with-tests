@@ -1,0 +1,8 @@
+{
+  "test_id": "search-returns-results-in-time",
+  "name": "search returns results in time",
+  "component": "search-api",
+  "error": "TimeoutError: waiting for response /api/search exceeded 30000ms",
+  "stack": "at search.api.spec.ts:21",
+  "environment": "staging"
+}

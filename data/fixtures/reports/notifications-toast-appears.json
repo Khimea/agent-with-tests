@@ -1,0 +1,8 @@
+{
+  "test_id": "notifications-toast-appears",
+  "name": "toast appears after saving",
+  "component": "notifications",
+  "error": "Error: expected toast to be visible but it was hidden",
+  "stack": "at toast.spec.ts:15",
+  "environment": "staging"
+}

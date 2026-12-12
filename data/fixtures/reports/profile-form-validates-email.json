@@ -1,0 +1,8 @@
+{
+  "test_id": "profile-form-validates-email",
+  "name": "profile form validates the email",
+  "component": "profile-e2e",
+  "error": "Error: Timed out 5000ms waiting for expect(locator).toBeVisible()",
+  "stack": "at expect.js:12\n at profile.task.js:30",
+  "environment": "ci-runner-5, runner: playwright-test (no .env loaded)"
+}
