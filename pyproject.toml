@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-with-tests"
+version = "0.1.0"
+description = "A failed-test triage agent with behaviour tests over its tool calls, OpenTelemetry traces, a FastAPI service and a CI regression gate."
+requires-python = ">=3.11"
+dependencies = [
+    "llm-eval-harness @ git+https://github.com/Khimea/llm-eval-harness@85bf4c6",
+    "rag-with-evals @ git+https://github.com/Khimea/rag-with-evals@8a07a20",
+    "opentelemetry-api",
+    "opentelemetry-sdk",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx", "fastapi"]
+anthropic = ["anthropic"]
+api = ["fastapi", "uvicorn"]
+phoenix = ["opentelemetry-exporter-otlp-proto-http"]
+
+[project.scripts]
+triage-agent = "triage_agent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["triage_agent*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

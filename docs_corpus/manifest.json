@@ -1,0 +1,41 @@
+{
+  "fetched_at": "2026-12-11",
+  "documents": [
+    {
+      "repo": "Framework-Playwright",
+      "source": "https://github.com/Khimea/Framework-Playwright/blob/HEAD/README.md",
+      "blob_sha": "ff6aa8a55457ed6b6955773d3e1921562fffa07c",
+      "bytes": 17589
+    },
+    {
+      "repo": "Devsu-API",
+      "source": "https://github.com/Khimea/Devsu-API/blob/HEAD/README.md",
+      "blob_sha": "943135429039d3fd73c29fe52ef82e29a7da2f4f",
+      "bytes": 1301
+    },
+    {
+      "repo": "Devsu-E2E",
+      "source": "https://github.com/Khimea/Devsu-E2E/blob/HEAD/README.md",
+      "blob_sha": "170c4b694787072349685a41266d4c23c9e8ebe3",
+      "bytes": 1036
+    },
+    {
+      "repo": "POC-PactumJS",
+      "source": "https://github.com/Khimea/POC-PactumJS/blob/HEAD/README.md",
+      "blob_sha": "fe0812827479eb2cd397bbfd28b4d639d4d33fd2",
+      "bytes": 1691
+    },
+    {
+      "repo": "POC-Cypress",
+      "source": "https://github.com/Khimea/POC-Cypress/blob/HEAD/README.md",
+      "blob_sha": "1d80a805f8c33b0221176c6c8a9e2a391220bf06",
+      "bytes": 739
+    },
+    {
+      "repo": "POC-Selenium",
+      "source": "https://github.com/Khimea/POC-Selenium/blob/HEAD/README.md",
+      "blob_sha": "a2f526d00d3b71a2115e5e3abce57eb23351e30a",
+      "bytes": 505
+    }
+  ]
+}
