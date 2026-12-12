@@ -1,0 +1,8 @@
+== 1. live API, real Anthropic client, no tracing
+POST /triage 200 12.5s category product_bug ended submitted steps 3 evidence 5 trace_id 32
+POST /triage unknown id -> 404
+GET /health -> 200 {'status': 'ok'}
+== 2. /triage latency with tracing to different OTLP endpoints (oracle client, no model cost)
+no tracing                         /triage 200 in   0.02s | /health max       11 ms over 1 polls
+OTLP to a closed port              /triage 200 in  27.11s | /health max       58 ms over 130 polls
+OTLP to a blackhole address        /triage 200 in  27.12s | /health max       55 ms over 128 polls
