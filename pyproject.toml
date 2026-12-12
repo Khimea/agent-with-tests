@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "agent-with-tests"
 version = "0.1.0"
 description = "A failed-test triage agent with behaviour tests over its tool calls, OpenTelemetry traces, a FastAPI service and a CI regression gate."
+license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = [
     "llm-eval-harness @ git+https://github.com/Khimea/llm-eval-harness@85bf4c6",
