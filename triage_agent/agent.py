@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from triage_agent.tools import CATEGORIES, TOOL_NAMES, ToolBox, tool_schemas
+from triage_agent.tracing import span
 from triage_agent.trajectory import Call, Trajectory
 
 SYSTEM_PROMPT = f"""You triage failed automated tests. Given a test id, find out why it failed and submit one verdict.
@@ -88,48 +89,79 @@ def _result(call_id: str, payload: Any, is_error: bool) -> dict:
     return {"type": "tool_result", "tool_use_id": call_id, "content": content, "is_error": is_error}
 
 
-async def run_agent(client: ModelClient, toolbox: ToolBox, test_id: str, max_steps: int = 8, tracer=None) -> Trajectory:
-    """Run the loop until submit_triage, a refusal, an error, a turn without tool calls or max_steps.
+def _run_tool(toolbox: ToolBox, step: int, tc: ToolCall) -> Call:
+    """Validate and execute one call. Never raises: every failure becomes part of the recorded Call."""
+    args = tc.args if isinstance(tc.args, dict) else {}
+    problem = toolbox.validate(tc.name, tc.args)
+    if problem:
+        return Call(step, tc.id, tc.name, args, None, problem, False)
+    if tc.name == "submit_triage":
+        return Call(step, tc.id, tc.name, args, {"status": "submitted"}, None, True)
+    try:
+        output = toolbox.execute(tc.name, args)
+        error = output.get("tool_error") if isinstance(output, dict) else None
+    except Exception as exc:  # a broken tool must not end the run
+        return Call(step, tc.id, tc.name, args, None, f"{type(exc).__name__}: {exc}", True)
+    return Call(step, tc.id, tc.name, args, output, error, True)
 
-    Client exceptions propagate (the harness and the API own that failure). Tool output only ever travels back
-    inside a tool_result block: nothing in it is executed or parsed for instructions.
-    """
-    trajectory = Trajectory(test_id=test_id)
-    messages: list[dict] = [{"role": "user", "content": f"Triage the failed test: {test_id}"}]
+
+def _outcome(call: Call) -> str:
+    return "invalid" if not call.valid else "error" if call.error else "ok"
+
+
+async def _loop(client: ModelClient, toolbox: ToolBox, trajectory: Trajectory, max_steps: int, tracer) -> None:
+    messages: list[dict] = [{"role": "user", "content": f"Triage the failed test: {trajectory.test_id}"}]
     for step in range(1, max_steps + 1):
-        turn = await client.create(SYSTEM_PROMPT, messages, tool_schemas())
+        with span(tracer, "llm_call", step=step) as llm:
+            turn = await client.create(SYSTEM_PROMPT, messages, tool_schemas())
+            if llm is not None:
+                llm.set_attributes({"stop_reason": turn.stop_reason, "input_tokens": turn.input_tokens,
+                                    "output_tokens": turn.output_tokens})
         trajectory.steps = step
         trajectory.input_tokens += turn.input_tokens
         trajectory.output_tokens += turn.output_tokens
         messages.append({"role": "assistant", "content": turn.raw_content})
         if turn.stop_reason == "refusal":
             trajectory.ended = "refusal"
-            return trajectory
+            return
         if turn.stop_reason == "max_tokens":
             trajectory.ended = "error"
-            return trajectory
+            return
         if not turn.tool_calls:
             trajectory.ended = "no_tool_call"
-            return trajectory
+            return
         results = []
         for tc in turn.tool_calls:
-            problem = toolbox.validate(tc.name, tc.args)
-            if problem:
-                trajectory.calls.append(Call(step, tc.id, tc.name, tc.args if isinstance(tc.args, dict) else {}, None, problem, False))
-                results.append(_result(tc.id, problem, True))
-                continue
-            if tc.name == "submit_triage":
-                trajectory.calls.append(Call(step, tc.id, tc.name, tc.args, {"status": "submitted"}, None, True))
+            with span(tracer, f"tool:{tc.name}", step=step, args=json.dumps(tc.args, ensure_ascii=False, default=str)) as tool_span:
+                call = _run_tool(toolbox, step, tc)
+                if tool_span is not None:
+                    tool_span.set_attribute("outcome", _outcome(call))
+            trajectory.calls.append(call)
+            if call.valid and call.name == "submit_triage":
                 trajectory.verdict = tc.args
                 trajectory.ended = "submitted"
-                return trajectory
-            try:
-                output = toolbox.execute(tc.name, tc.args)
-                error = output.get("tool_error") if isinstance(output, dict) else None
-            except Exception as exc:  # a broken tool must not end the run
-                output, error = None, f"{type(exc).__name__}: {exc}"
-            trajectory.calls.append(Call(step, tc.id, tc.name, tc.args, output, error, True))
-            results.append(_result(tc.id, output if output is not None else error, error is not None))
+                return
+            payload = call.output if call.output is not None else call.error
+            results.append(_result(tc.id, payload, call.error is not None))
         messages.append({"role": "user", "content": results})
     trajectory.ended = "max_steps"
+
+
+async def run_agent(client: ModelClient, toolbox: ToolBox, test_id: str, max_steps: int = 8, tracer=None) -> Trajectory:
+    """Run the loop until submit_triage, a refusal, an error, a turn without tool calls or max_steps.
+
+    Client exceptions propagate (the harness and the API own that failure). Tool output only ever travels back
+    inside a tool_result block: nothing in it is executed or parsed for instructions. With a tracer, the run is
+    one `triage` span with `llm_call` and `tool:<name>` children.
+    """
+    trajectory = Trajectory(test_id=test_id)
+    with span(tracer, "triage", test_id=test_id) as root:
+        if root is not None:
+            trajectory.trace_id = format(root.get_span_context().trace_id, "032x")
+        try:
+            await _loop(client, toolbox, trajectory, max_steps, tracer)
+        finally:
+            if root is not None:
+                root.set_attributes({"ended": trajectory.ended, "steps": trajectory.steps,
+                                     "input_tokens": trajectory.input_tokens, "output_tokens": trajectory.output_tokens})
     return trajectory

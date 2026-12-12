@@ -26,3 +26,4 @@ class Trajectory:
     steps: int = 0            # model turns taken
     input_tokens: int = 0
     output_tokens: int = 0
+    trace_id: str | None = None   # 32 hex chars when the run was traced

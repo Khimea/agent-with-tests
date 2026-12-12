@@ -18,6 +18,7 @@ from triage_agent.fakes import LazyClient, OracleClient
 from triage_agent.fixtures import Fixtures
 from triage_agent.gate import check_gate
 from triage_agent.tools import ToolBox
+from triage_agent.tracing import make_tracer, otlp_exporter_from_env
 
 
 def build_client(spec: str, cases, fixtures):
@@ -63,8 +64,19 @@ def _cmd_run(args: argparse.Namespace) -> int:
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 2
+    tracer = None
+    if args.trace:
+        try:
+            exporter = otlp_exporter_from_env()
+        except RuntimeError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        if exporter is None:
+            print("--trace needs OTEL_EXPORTER_OTLP_ENDPOINT (for example http://localhost:6006 for Phoenix)", file=sys.stderr)
+            return 2
+        tracer = make_tracer(exporter)
     summary = asyncio.run(evaluate_agent(client, toolbox, cases, max_steps=args.max_steps,
-                                         price_in=args.price_in, price_out=args.price_out))
+                                         price_in=args.price_in, price_out=args.price_out, tracer=tracer))
     print(harness_markdown(summary))
     print(trajectory_markdown(summary))
     if args.out:
@@ -99,6 +111,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     run.add_argument("--max-steps", type=int, default=8)
     run.add_argument("--price-in", type=float, default=0.0, help="USD per 1M input tokens")
     run.add_argument("--price-out", type=float, default=0.0, help="USD per 1M output tokens")
+    run.add_argument("--trace", action="store_true", help="export OpenTelemetry traces to OTEL_EXPORTER_OTLP_ENDPOINT")
     run.add_argument("--out")
     run.set_defaults(func=_cmd_run)
     gate = sub.add_parser("gate", help="fail (exit 1) if a run is worse than a stored baseline")
