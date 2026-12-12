@@ -1,0 +1,91 @@
+"""Command line: `triage-agent run` evaluates the agent; `triage-agent gate` is added with the gate."""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import sys
+from pathlib import Path
+from typing import Sequence
+
+from llm_eval.report import to_markdown as harness_markdown
+from rag_eval.chunker import load_corpus
+from rag_eval.retrievers import BM25Retriever
+
+from triage_agent.cases import load_cases
+from triage_agent.evaluate import evaluate_agent
+from triage_agent.fakes import LazyClient, OracleClient
+from triage_agent.fixtures import Fixtures
+from triage_agent.tools import ToolBox
+
+
+def build_client(spec: str, cases, fixtures):
+    """'fake' (oracle) | 'fake-lazy' | 'anthropic:<model>'."""
+    kind, _, arg = spec.partition(":")
+    if kind == "fake" and not arg:
+        return OracleClient(cases, fixtures)
+    if spec == "fake-lazy":
+        return LazyClient()
+    if kind == "anthropic" and arg:
+        from triage_agent.anthropic_client import AnthropicClient
+        return AnthropicClient(arg)
+    raise ValueError(f"Unknown model spec {spec!r}. Use fake, fake-lazy or anthropic:<model>.")
+
+
+def trajectory_markdown(summary: dict) -> str:
+    t = summary["trajectory"]
+    total = summary["total"]
+    lines = ["", "## Behaviour", "", "| Metric | Value |", "|---|---|",
+             f"| Strict pass (answer and every check) | {round(t['strict_pass_rate'] * total)}/{total} ({t['strict_pass_rate']:.1%}) |",
+             f"| Steps mean / max | {t['steps_mean']:.2f} / {t['steps_max']} |",
+             f"| Runs without a verdict | {t['no_verdict']} |", "",
+             "| Check | Applicable | Passed | Rate |", "|---|---|---|---|"]
+    lines += [f"| {name} | {c['n']} | {c['passed']} | {c['rate']:.1%} |" for name, c in t["checks"].items()]
+    lines += ["", "| Group | Cases | Accuracy | Strict pass |", "|---|---|---|---|"]
+    lines += [f"| {g} | {v['n']} | {v['accuracy']:.1%} | {v['strict_pass_rate']:.1%} |" for g, v in t["by_group"].items()]
+    return "\n".join(lines)
+
+
+def _write_json(path: str, data: dict) -> None:
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _cmd_run(args: argparse.Namespace) -> int:
+    fixtures = Fixtures(Path(args.data) / "fixtures")
+    cases = load_cases(Path(args.data) / "cases.jsonl", fixtures)
+    chunks = load_corpus(args.docs)
+    toolbox = ToolBox(fixtures, chunks, BM25Retriever(chunks))
+    try:
+        client = build_client(args.model, cases, fixtures)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    summary = asyncio.run(evaluate_agent(client, toolbox, cases, max_steps=args.max_steps,
+                                         price_in=args.price_in, price_out=args.price_out))
+    print(harness_markdown(summary))
+    print(trajectory_markdown(summary))
+    if args.out:
+        _write_json(args.out, summary)
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="triage-agent")
+    sub = parser.add_subparsers(dest="command", required=True)
+    run = sub.add_parser("run", help="run the triage agent over the cases")
+    run.add_argument("--model", required=True, help="fake | fake-lazy | anthropic:<id>")
+    run.add_argument("--data", default="data")
+    run.add_argument("--docs", default="docs_corpus")
+    run.add_argument("--max-steps", type=int, default=8)
+    run.add_argument("--price-in", type=float, default=0.0, help="USD per 1M input tokens")
+    run.add_argument("--price-out", type=float, default=0.0, help="USD per 1M output tokens")
+    run.add_argument("--out")
+    run.set_defaults(func=_cmd_run)
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

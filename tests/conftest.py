@@ -36,3 +36,19 @@ def make_box(tmp_path):
 @pytest.fixture
 def box(make_box):
     return make_box()
+
+
+@pytest.fixture(scope="session")
+def real():
+    """The 24 real cases, their fixtures and a ToolBox over the real docs corpus."""
+    from pathlib import Path
+
+    from rag_eval.chunker import load_corpus
+    from rag_eval.retrievers import BM25Retriever
+    from triage_agent.cases import load_cases
+
+    root = Path(__file__).resolve().parent.parent
+    fixtures = Fixtures(root / "data" / "fixtures")
+    cases = load_cases(root / "data" / "cases.jsonl", fixtures)
+    chunks = load_corpus(root / "docs_corpus")
+    return cases, fixtures, ToolBox(fixtures, chunks, BM25Retriever(chunks))
