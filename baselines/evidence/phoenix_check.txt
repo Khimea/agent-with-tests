@@ -1,0 +1,11 @@
+Phoenix check (2026-12-12)
+- Server: arize-phoenix 23.0.0, installed in a separate throwaway venv, run locally on 127.0.0.1:6006 (no data left the machine)
+- Command: OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:6006 triage-agent run --model fake --trace   (exit 0, 24/24 strict, no model cost)
+- Read back through Phoenix's own API (GET /v1/projects/default/spans):
+    spans received: 194 = 24 `triage` + 85 `llm_call` + 85 `tool:*`
+    traces: 24 (one per case); roots: 24, all named `triage`
+    every child span points at a parent in the same trace
+    triage attributes:   ended, input_tokens, output_tokens, steps, test_id
+    llm_call attributes: input_tokens, output_tokens, step, stop_reason
+    tool:* attributes:   args, outcome, step
+- Not checked: how the spans look in Phoenix's web UI (only the API was read)
