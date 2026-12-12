@@ -86,13 +86,13 @@ def test_unknown_test_id_returns_error_dict_not_exception(toolbox):
                        ("get_run_history", {"test_id": "nope"}),
                        ("get_recent_changes", {"component": "nope"})]:
         out = toolbox.execute(name, args)
-        assert "error" in out
+        assert "tool_error" in out
 
 
 def test_path_traversal_ids_are_not_found(toolbox):
     for bad in ["../reports/t-login", "..\\reports\\t-login", "/etc/passwd", "a/b", ""]:
-        assert "error" in toolbox.execute("get_failure_report", {"test_id": bad})
-        assert "error" in toolbox.execute("get_recent_changes", {"component": bad})
+        assert "tool_error" in toolbox.execute("get_failure_report", {"test_id": bad})
+        assert "tool_error" in toolbox.execute("get_recent_changes", {"component": bad})
 
 
 def test_failure_report_and_history_and_changes_are_returned(toolbox):
@@ -181,3 +181,10 @@ def test_toolbox_from_the_real_docs_corpus_retrieves_a_known_chunk(fixtures):
     out = box.execute("search_docs", {"query": "DEVICE"})
     assert out["chunks"][0]["id"] == "Framework-Playwright#pruebas-mobile-y-responsive"
     assert len(out["chunks"]) <= 3
+
+
+def test_not_found_marker_does_not_collide_with_the_report_error_field(toolbox):
+    report = toolbox.execute("get_failure_report", {"test_id": "t-login"})
+    assert report["error"].startswith("TimeoutError") and "tool_error" not in report
+    missing = toolbox.execute("get_failure_report", {"test_id": "nope"})
+    assert "tool_error" in missing and "error" not in missing

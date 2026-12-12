@@ -114,20 +114,20 @@ class ToolBox:
 
     # -- execution ------------------------------------------------------------------
     def execute(self, name: str, args: dict) -> dict:
-        """Run a validated data tool. A missing id returns {'error': ...}; it never raises for that."""
+        """Run a validated data tool. A missing id returns {"tool_error": ...}; it never raises for that. ("error" is a report field, so it cannot be the marker.)"""
         if name == "get_failure_report":
-            return self.fixtures.report(args["test_id"]) or {"error": f"No report for test_id {args['test_id']!r}."}
+            return self.fixtures.report(args["test_id"]) or {"tool_error": f"No report for test_id {args['test_id']!r}."}
         if name == "get_run_history":
             history = self.fixtures.history(args["test_id"])
             if history is None:
-                return {"error": f"No run history for test_id {args['test_id']!r}."}
+                return {"tool_error": f"No run history for test_id {args['test_id']!r}."}
             n = args.get("n", DEFAULT_HISTORY_RUNS)
             return {"test_id": history["test_id"], "runs": history["runs"][-n:]}
         if name == "get_recent_changes":
-            return self.fixtures.changes(args["component"]) or {"error": f"No changes for component {args['component']!r}."}
+            return self.fixtures.changes(args["component"]) or {"tool_error": f"No changes for component {args['component']!r}."}
         if name == "search_docs":
             hits = self.retriever.search(args["query"], MAX_SEARCH_CHUNKS)
             chunks = [{"id": h.chunk_id, "text": self._chunk_text[h.chunk_id][:MAX_CHUNK_CHARS]}
                       for h in hits if h.chunk_id in self._chunk_text][:MAX_SEARCH_CHUNKS]
             return {"query": args["query"], "chunks": chunks}
-        return {"error": f"{name} is not a data tool."}
+        return {"tool_error": f"{name} is not a data tool."}
