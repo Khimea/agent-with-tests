@@ -1,4 +1,4 @@
-"""Command line: `triage-agent run` evaluates the agent; `triage-agent gate` is added with the gate."""
+"""Command line: `triage-agent run` evaluates the agent; `triage-agent gate` compares a run to a baseline."""
 from __future__ import annotations
 
 import argparse
@@ -16,6 +16,7 @@ from triage_agent.cases import load_cases
 from triage_agent.evaluate import evaluate_agent
 from triage_agent.fakes import LazyClient, OracleClient
 from triage_agent.fixtures import Fixtures
+from triage_agent.gate import check_gate
 from triage_agent.tools import ToolBox
 
 
@@ -71,6 +72,23 @@ def _cmd_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_gate(args: argparse.Namespace) -> int:
+    current = json.loads(Path(args.current).read_text(encoding="utf-8"))
+    baseline = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
+    try:
+        problems = check_gate(current, baseline, args.max_drop)
+    except ValueError as exc:
+        print(f"FAIL: {exc}")
+        return 1
+    for problem in problems:
+        print(problem)
+    if not problems:
+        print(f"OK: pass rate {current['pass_rate']:.1%} (baseline {baseline['pass_rate']:.1%}), "
+              f"strict pass {current['trajectory']['strict_pass_rate']:.1%} "
+              f"(baseline {baseline['trajectory']['strict_pass_rate']:.1%})")
+    return 1 if problems else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="triage-agent")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -83,6 +101,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     run.add_argument("--price-out", type=float, default=0.0, help="USD per 1M output tokens")
     run.add_argument("--out")
     run.set_defaults(func=_cmd_run)
+    gate = sub.add_parser("gate", help="fail (exit 1) if a run is worse than a stored baseline")
+    gate.add_argument("--current", required=True, help="`run --out` JSON of the new run")
+    gate.add_argument("--baseline", required=True, help="`run --out` JSON to compare against")
+    gate.add_argument("--max-drop", type=float, default=0.02)
+    gate.set_defaults(func=_cmd_gate)
     args = parser.parse_args(argv)
     return args.func(args)
 
