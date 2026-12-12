@@ -9,6 +9,10 @@ CATEGORIES = ("product_bug", "flaky_test", "environment", "test_bug", "unknown")
 TOOL_NAMES = ("get_failure_report", "get_run_history", "get_recent_changes",
               "search_docs", "submit_triage")
 
+# The argument that identifies a call in evidence sources ("<tool>:<value of this argument>").
+PRIMARY_ARG = {"get_failure_report": "test_id", "get_run_history": "test_id",
+               "get_recent_changes": "component", "search_docs": "query"}
+
 DEFAULT_HISTORY_RUNS = 5
 MAX_HISTORY_RUNS = 20
 MAX_SEARCH_CHUNKS = 3
